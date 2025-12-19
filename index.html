@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đang chuyển hướng...</title>
+    <style>
+      /* body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        color: white;
+      } */
+      .container {
+        text-align: center;
+        padding: 10px;
+        /* background: rgba(255, 255, 255, 0.1); */
+        /* border-radius: 20px; */
+        /* backdrop-filter: blur(10px); */
+        /* box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); */
+      }
+      /* .loader {
+        width: 50px;
+        height: 50px;
+        border: 5px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 24px;
+      }
+      p {
+        margin: 5px 0;
+        opacity: 0.9;
+      }
+      #countdown {
+        font-size: 48px;
+        font-weight: bold;
+        margin: 20px 0;
+        color: #ffd700;
+      } */
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="loader"></div>
+      <h1></h1>
+      <p id="status"></p>
+      <div id="countdown"></div>
+      <p></p>
+    </div>
+
+    <script type="text/javascript">
+      // ============================================
+      // CẤU HÌNH - THAY ĐỔI THEO Ý BẠN
+      // ============================================
+      const CONFIG = {
+        // URL cho người dùng ở Việt Nam
+        foreignUrl: "https://google.com",
+
+        // URL cho người dùng ở nước ngoài
+        vietnamUrl:
+          "https://play.famobi.com/wrapper/bubble-tower-3d/A1000-10?fg_domain=play.famobi.com&fg_aid=A1000-1&fg_uid=8c70b6c7-5792-4c40-b891-496eef2fb5ed&fg_pid=4638e320-4444-4514-81c4-d80a8c662371&fg_beat=277&original_ref=",
+
+        // Thời gian đếm ngược (milliseconds)
+        delayTime: 1000, // 1 giây
+
+        // API để detect location
+        apiUrl: "https://ip-api.com/json",
+      };
+
+      // ============================================
+      // HÀM DETECT LOCATION
+      // ============================================
+      async function detectLocation() {
+        try {
+          console.log("🌍 Đang detect location...");
+
+          const response = await fetch(CONFIG.apiUrl);
+          const data = await response.json();
+
+          const countryCode = data.countryCode;
+          const country = data.country;
+          const city = data.city;
+
+          console.log("📍 Country:", country, "(" + countryCode + ")");
+          console.log("🏙️ City:", city);
+
+          // Kiểm tra có phải Việt Nam không
+          const isVietnam = countryCode === "VN";
+
+          return {
+            isVietnam: isVietnam,
+            country: country,
+            city: city,
+          };
+        } catch (error) {
+          console.error("❌ Lỗi detect location:", error);
+          // Mặc định: coi như nước ngoài nếu có lỗi
+          return {
+            isVietnam: false,
+            country: "Unknown",
+            city: "Unknown",
+          };
+        }
+      }
+
+      // ============================================
+      // HÀM ĐẾM NGƯỢC VÀ REDIRECT
+      // ============================================
+      function startCountdownAndRedirect(targetUrl, locationInfo) {
+        let timeLeft = CONFIG.delayTime / 1000; // Chuyển sang giây
+        const countdownElement = document.getElementById("countdown");
+        const statusElement = document.getElementById("status");
+
+        // Hiển thị thông tin location
+        if (locationInfo.isVietnam) {
+          statusElement.innerHTML =
+            "🇻🇳 Bạn đang ở Việt Nam<br>Đang chuyển đến Google...";
+        } else {
+          statusElement.innerHTML = "🌏" + locationInfo.country + "";
+        }
+
+        // Cập nhật countdown mỗi giây
+        const countdownInterval = setInterval(() => {
+          timeLeft--;
+          countdownElement.textContent = timeLeft;
+
+          if (timeLeft <= 0) {
+            clearInterval(countdownInterval);
+            countdownElement.textContent = "0";
+            statusElement.textContent = "Đang chuyển hướng...";
+          }
+        }, 1000);
+
+        // Redirect sau khi hết thời gian
+        setTimeout(() => {
+          console.log("➡️ Redirecting to:", targetUrl);
+          location.href = targetUrl;
+        }, CONFIG.delayTime);
+      }
+
+      // ============================================
+      // MAIN FUNCTION
+      // ============================================
+      async function main() {
+        // Detect location
+        const locationInfo = await detectLocation();
+
+        // Chọn URL dựa trên location
+        let targetUrl;
+        if (locationInfo.isVietnam) {
+          targetUrl = CONFIG.vietnamUrl;
+          console.log("✅ User ở Việt Nam → Redirect to Google");
+        } else {
+          targetUrl = CONFIG.foreignUrl;
+          console.log("✅ User ở nước ngoài → Redirect to Game");
+        }
+
+        // Bắt đầu đếm ngược và redirect
+        startCountdownAndRedirect(targetUrl, locationInfo);
+      }
+
+      // Chạy khi trang load xong
+      main();
+    </script>
+  </body>
+</html>
